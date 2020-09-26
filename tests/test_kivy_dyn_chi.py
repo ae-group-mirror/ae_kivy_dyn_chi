@@ -1,12 +1,4 @@
 """ test ae.kivy_dyn_chi portion. """
-
-
-# FIXME: at gitlab-CI already the import of ContainerChildrenAutoWidthBehavior is failing
-def test_dummy():
-    assert True
-
-
-'''
 import pytest
 
 from kivy.uix.boxlayout import BoxLayout
@@ -189,4 +181,3 @@ def test_init_pop():
     print(s)
     print("DynAutoPop:  self has container", hasattr(con, 'container'))
     print("DynAutoPop: super has container", hasattr(s, 'container'))
-'''

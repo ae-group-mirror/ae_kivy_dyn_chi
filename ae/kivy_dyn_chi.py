@@ -21,7 +21,7 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_object, deep_replace                                               # type: ignore
 
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 
 class DynamicChildrenBehavior:
