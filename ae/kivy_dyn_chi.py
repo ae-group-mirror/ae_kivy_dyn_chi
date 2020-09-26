@@ -81,7 +81,7 @@ class DynamicChildrenBehavior:
             children_container.orientation = 'vertical'     # default for BoxLayout/Popup-container
 
         for child in self._map_children:
-            children_container.remove_child(child)
+            children_container.remove_widget(child)
         self._map_children.clear()
 
         for child_index, child_data in enumerate(self.child_data_maps):
