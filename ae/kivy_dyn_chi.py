@@ -17,7 +17,7 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_object, deep_replace                                               # type: ignore
 
 
-__version__ = '0.1.4'
+__version__ = '0.1.5'
 
 
 class DynamicChildrenBehavior:
@@ -100,3 +100,6 @@ class DynamicChildrenBehavior:
 
             children_container.add_widget(child)
             self._map_children.append(child)
+
+
+Factory.register('DynamicChildrenBehavior', cls=DynamicChildrenBehavior)
