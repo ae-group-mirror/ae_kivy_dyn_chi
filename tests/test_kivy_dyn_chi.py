@@ -1,5 +1,5 @@
 """ test ae.kivy_dyn_chi portion. """
-import pytest
+from conftest import skip_gitlab_ci
 from unittest.mock import MagicMock
 
 from kivy.uix.boxlayout import BoxLayout
@@ -7,7 +7,8 @@ from kivy.uix.dropdown import DropDown
 from kivy.uix.popup import Popup
 from kivy.uix.widget import Widget
 
-from ae.kivy_dyn_chi import DynamicChildrenBehavior
+# noinspection PyProtectedMember
+from ae.kivy_dyn_chi import _child_data_dict, DynamicChildrenBehavior
 
 
 class DynBoxTest(DynamicChildrenBehavior, BoxLayout):
@@ -36,8 +37,34 @@ def test_declaration():
     assert DynamicChildrenBehavior
 
 
-SKIP_EXPRESSION = "'CI_PROJECT_ID' in os.environ"
-skip_gitlab_ci = pytest.mark.skipif(SKIP_EXPRESSION, reason="headless gitlab CI python 3.6 image lacks window system")
+class TestHelpers:
+    def test_child_data_dict_empty_args(self):
+        assert _child_data_dict({}, '', '', {}) == {}
+        assert _child_data_dict({'kwargs': {}, 'attributes': {}}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {}, 'attributes': {}}}) == {}
+
+    def test_child_data_dict_empty_data_children_value(self):
+        assert _child_data_dict({}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {'prop': 'chi_default'}}}) == {'prop': 'chi_default'}
+
+    def test_child_data_dict_empty_data_class_value(self):
+        assert _child_data_dict({}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {'prop': 'chi_default'}},
+                                 'FlowButton': {'kwargs': {'prop': 'cls_default'}}}) == {'prop': 'cls_default'}
+
+    def test_child_data_dict_child_value_override_children_value(self):
+        assert _child_data_dict({'kwargs': {'prop': 'chi_value'}}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {'prop': 'chi_default'}}}) == {'prop': 'chi_value'}
+
+    def test_child_data_dict_class_value_override_children_and_class_value(self):
+        assert _child_data_dict({'kwargs': {'prop': 'chi_value'}}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {'prop': 'chi_default'}},
+                                 'FlowButton': {'kwargs': {'prop': 'cls_default'}}}) == {'prop': 'chi_value'}
+
+    def test_child_data_dict_(self):
+        assert _child_data_dict({'kwargs': {'prop': 'chi_value'}}, 'FlowButton', 'kwargs',
+                                {'': {'kwargs': {'prop': 'chi_default'}},
+                                 'FlowButton': {'kwargs': {'prop': 'cls_default'}}}) == {'prop': 'chi_value'}
 
 
 @skip_gitlab_ci
