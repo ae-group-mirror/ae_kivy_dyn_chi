@@ -3,7 +3,7 @@ dynamic children mix-in for kivy container widgets
 ==================================================
 
 this ae portion is providing the mixin class :class:`DynamicChildrenBehavior` to add children widgets dynamically
-and data-driven to your kivy container widgets (like DropDowns, Popups or any layout widgets).
+and data-driven to your kivy popup widget (like DropDowns, Popups, Menus, Selectors).
 """
 from collections import Counter
 from typing import Any, Callable, Dict, List, Union
@@ -15,10 +15,10 @@ from kivy.uix.popup import Popup                                                
 from kivy.uix.widget import Widget                                                          # type: ignore
 
 from ae.base import UNSET                                                                   # type: ignore
-from ae.deep import deep_object, deep_replace                                               # type: ignore
+from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.8'
+__version__ = '0.3.9'
 
 
 AttrMapType = Dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
@@ -30,10 +30,10 @@ ChildrenDataType = List[DataItemType]           #: :attr:`DynamicChildrenBehavio
 def _child_data_dict(child_data: DataItemType, cls: str, key: str, defaults: Dict[str, Dict[str, AttrMapType]]
                      ) -> AttrMapType:
     """ determine child data dict values and put children default values for the keys not specified in child data. """
-    value = defaults.get('', {}).get(key, {}).copy()
-    value.update(defaults.get(cls, {}).get(key, {}))
-    value.update(child_data.get(key, {}))                   # type: ignore
-    return value
+    val = defaults.get('', {}).get(key, {}).copy()          # copy the defaults for all classes
+    deep_update(val, defaults.get(cls, {}).get(key, {}))    # merge/update with the defaults for the specified class
+    deep_update(val, child_data.get(key, {}))               # finally overwrite defaults with child data
+    return val
 
 
 class DynamicChildrenBehavior:
@@ -57,14 +57,14 @@ class DynamicChildrenBehavior:
 
     * `cls`: either the class name or the class/type object of the widget to be created dynamically.
     * `kwargs`: dict of keyword arguments that will be passed to the constructor method of the widget.
-      all values in this dict with the magic string `'replace_with_data_map_container'` will be
+      all values in this dict with the magic string `'replace_with_data_map_popup'` will be
       replaced with the instance of the container before it gets passed to the `__init__` method
       of the child (see :func:`~ae.deep.deep_replace`).
     * `attributes`: dict of attributes where the key is specifying the attribute name/path and the
       value the finally assigned attribute value.
       the attribute name (the key of this dict) can be a deep/combined attribute/index path
-      which allows to update deeper objects within the child object (via :func:`~ae.deep.deep_object`).
-      all values in this dict with the magic string `'replace_with_data_map_container'` will be
+      which allows to update deeper objects within the child object (via :func:`~ae.deep.key_path_object`).
+      all values in this dict with the magic string `'replace_with_data_map_popup'` will be
       replaced with the instance of the container before the child attributes get updated.
       all values in this dict with the magic string `'replace_with_data_map_child'` will be
       replaced with the instance of the child before they get applied to it (via :func:`~ae.deep.deep_replace`).
@@ -101,12 +101,14 @@ class DynamicChildrenBehavior:
             children_container.remove_widget(child)
         self._map_children.clear()
 
-        assert not [_c for _c, cnt in Counter(_.get('cls', '') for _ in self.child_data_defaults).items() if cnt > 1], \
+        child_data_defaults = self.child_data_defaults
+        assert not [_c for _c, cnt in Counter(_.get('cls', '') for _ in child_data_defaults).items() if cnt > 1], \
             "duplicate 'cls' entries in child_data_defaults are not allowed/supported"
+        default_class = next((_.get('cls', '') for _ in child_data_defaults if _.get('cls', '')), 'FlowButton')
         class_defaults = {defaults.get('cls', ''): {key: attr for key, attr in defaults.items() if key != 'cls'}
-                          for defaults in self.child_data_defaults}
+                          for defaults in child_data_defaults}
         for child_index, child_data in enumerate(self.child_data_maps):
-            cls = child_data.get('cls', 'FlowButton')
+            cls = child_data.get('cls', default_class)
             if isinstance(cls, str):
                 nam = cls
                 cls = Factory.get(nam)
@@ -114,18 +116,18 @@ class DynamicChildrenBehavior:
                 nam = cls.__name__
 
             init_child_kwargs = _child_data_dict(child_data, nam, 'kwargs', class_defaults)
-            deep_replace(init_child_kwargs, lambda p, k, v: self if v == 'replace_with_data_map_container' else UNSET)
+            deep_replace(init_child_kwargs, lambda p, k, v: self if v == 'replace_with_data_map_popup' else UNSET)
             child = cls(**init_child_kwargs)
 
             child.child_index = child_index
 
             attributes = _child_data_dict(child_data, nam, 'attributes', class_defaults)
             if attributes:
-                deep_replace(attributes, lambda p, k, v: self if v == 'replace_with_data_map_container' else UNSET)
+                deep_replace(attributes, lambda p, k, v: self if v == 'replace_with_data_map_popup' else UNSET)
                 deep_replace(attributes, lambda p, k, v: child if v == 'replace_with_data_map_child' else UNSET)
                 for attr_name, attr_value in attributes.items():
                     # setattr(child, attr_name, attr_value) does not support composed/deep keys/attributes
-                    deep_object(child, attr_name, new_value=attr_value)
+                    key_path_object(child, attr_name, new_value=attr_value)
 
             children_container.add_widget(child)
             self._map_children.append(child)
