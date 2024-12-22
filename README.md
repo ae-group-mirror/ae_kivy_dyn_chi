@@ -1,16 +1,16 @@
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae V0.3.90 -->
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.tpl_namespace_root V0.3.12 -->
-# kivy_dyn_chi 0.3.9
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae V0.3.95 -->
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.tpl_namespace_root V0.3.14 -->
+# kivy_dyn_chi 0.3.10
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/develop?logo=python)](
     https://gitlab.com/ae-group/ae_kivy_dyn_chi)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/release0.3.8?logo=python)](
-    https://gitlab.com/ae-group/ae_kivy_dyn_chi/-/tree/release0.3.8)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/release0.3.9?logo=python)](
+    https://gitlab.com/ae-group/ae_kivy_dyn_chi/-/tree/release0.3.9)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_kivy_dyn_chi)](
     https://pypi.org/project/ae-kivy-dyn-chi/#history)
 
->ae namespace module portion kivy_dyn_chi: dynamic children mix-in for kivy container widgets.
+>ae_kivy_dyn_chi module 0.3.10.
 
 [![Coverage](https://ae-group.gitlab.io/ae_kivy_dyn_chi/coverage.svg)](
     https://ae-group.gitlab.io/ae_kivy_dyn_chi/coverage/index.html)
