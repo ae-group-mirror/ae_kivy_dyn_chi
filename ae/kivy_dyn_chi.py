@@ -18,7 +18,7 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.9'
+__version__ = '0.3.10'
 
 
 AttrMapType = Dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
@@ -94,11 +94,15 @@ class DynamicChildrenBehavior:
             children_container = init_kwargs.get('content', self._container)   # self._container is self.ids.container
         else:
             children_container = init_kwargs.get('container', getattr(self, 'container', self))
+
+        self_replace = lambda _p, _k, v: self if v == 'replace_with_data_map_popup' else UNSET      # noqa: E731
+        child_replace = lambda _p, _k, v: child if v == 'replace_with_data_map_child' else UNSET    # noqa: E731
+
         if not hasattr(super(), 'container'):
             self.container = children_container
 
-        for child in self._map_children:
-            children_container.remove_widget(child)
+        for chi in self._map_children:
+            children_container.remove_widget(chi)
         self._map_children.clear()
 
         child_data_defaults = self.child_data_defaults
@@ -116,18 +120,26 @@ class DynamicChildrenBehavior:
                 nam = cls.__name__
 
             init_child_kwargs = _child_data_dict(child_data, nam, 'kwargs', class_defaults)
-            deep_replace(init_child_kwargs, lambda p, k, v: self if v == 'replace_with_data_map_popup' else UNSET)
+            deep_replace(init_child_kwargs, self_replace)
             child = cls(**init_child_kwargs)
 
             child.child_index = child_index
 
             attributes = _child_data_dict(child_data, nam, 'attributes', class_defaults)
             if attributes:
-                deep_replace(attributes, lambda p, k, v: self if v == 'replace_with_data_map_popup' else UNSET)
-                deep_replace(attributes, lambda p, k, v: child if v == 'replace_with_data_map_child' else UNSET)
+                deep_replace(attributes, self_replace)
+                deep_replace(attributes, child_replace)
                 for attr_name, attr_value in attributes.items():
                     # setattr(child, attr_name, attr_value) does not support composed/deep keys/attributes
                     key_path_object(child, attr_name, new_value=attr_value)
+
+            bind_props = _child_data_dict(child_data, nam, 'binds', class_defaults)
+            if bind_props:
+                child.bind(**bind_props)
+            # for prop_name, callback in bind_props.items():
+            #     child.bind(**{prop_name: callback})
+            #     if not prop_name.startswith('on_'):
+            #         child.property(prop_name).dispatch(child)  # initial sync, needed if value does never changes
 
             children_container.add_widget(child)
             self._map_children.append(child)
