@@ -18,7 +18,7 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.10'
+__version__ = '0.3.11'
 
 
 AttrMapType = Dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
