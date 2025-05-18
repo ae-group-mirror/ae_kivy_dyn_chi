@@ -6,7 +6,7 @@ this ae portion is providing the mixin class :class:`DynamicChildrenBehavior` to
 and data-driven to your kivy popup widget (like DropDowns, Popups, Menus, Selectors).
 """
 from collections import Counter
-from typing import Any, Callable, Dict, List, Union
+from typing import Any, Callable, Union
 
 from kivy.factory import Factory                                                            # type: ignore
 # pylint: disable=no-name-in-module
@@ -18,16 +18,16 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.11'
+__version__ = '0.3.12'
 
 
-AttrMapType = Dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
+AttrMapType = dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
 DataItemValueType = Union[str, AttrMapType]     #: item dict value (str for 'cls' key, dict for 'kwargs'/'attributes')
-DataItemType = Dict[str, DataItemValueType]     #: :attr:`DynamicChildrenBehavior.child_data_maps` item type
-ChildrenDataType = List[DataItemType]           #: :attr:`DynamicChildrenBehavior.child_data_maps` type
+DataItemType = dict[str, DataItemValueType]     #: :attr:`DynamicChildrenBehavior.child_data_maps` item type
+ChildrenDataType = list[DataItemType]           #: :attr:`DynamicChildrenBehavior.child_data_maps` type
 
 
-def _child_data_dict(child_data: DataItemType, cls: str, key: str, defaults: Dict[str, Dict[str, AttrMapType]]
+def _child_data_dict(child_data: DataItemType, cls: str, key: str, defaults: dict[str, dict[str, AttrMapType]]
                      ) -> AttrMapType:
     """ determine child data dict values and put children default values for the keys not specified in child data. """
     val = defaults.get('', {}).get(key, {}).copy()          # copy the defaults for all classes
@@ -90,13 +90,16 @@ class DynamicChildrenBehavior:
         :param _args:           not needed extra args (only passed if this function get called as event handler).
         :param init_kwargs:     container kwargs (passed from :meth:`~DynamicChildrenBehavior.__init__` method).
         """
+        def self_replace(_p, _k, v):
+            return self if v == 'replace_with_data_map_popup' else UNSET
+
+        def child_replace(_p, _k, v):
+            return child if v == 'replace_with_data_map_child' else UNSET
+
         if self._is_popup:
             children_container = init_kwargs.get('content', self._container)   # self._container is self.ids.container
         else:
             children_container = init_kwargs.get('container', getattr(self, 'container', self))
-
-        self_replace = lambda _p, _k, v: self if v == 'replace_with_data_map_popup' else UNSET      # noqa: E731
-        child_replace = lambda _p, _k, v: child if v == 'replace_with_data_map_child' else UNSET    # noqa: E731
 
         if not hasattr(super(), 'container'):
             self.container = children_container
@@ -136,10 +139,6 @@ class DynamicChildrenBehavior:
             bind_props = _child_data_dict(child_data, nam, 'binds', class_defaults)
             if bind_props:
                 child.bind(**bind_props)
-            # for prop_name, callback in bind_props.items():
-            #     child.bind(**{prop_name: callback})
-            #     if not prop_name.startswith('on_'):
-            #         child.property(prop_name).dispatch(child)  # initial sync, needed if value does never changes
 
             children_container.add_widget(child)
             self._map_children.append(child)
