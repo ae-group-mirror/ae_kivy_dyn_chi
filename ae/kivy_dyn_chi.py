@@ -18,11 +18,11 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.12'
+__version__ = '0.3.13'
 
 
 AttrMapType = dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
-DataItemValueType = Union[str, AttrMapType]     #: item dict value (str for 'cls' key, dict for 'kwargs'/'attributes')
+DataItemValueType = Union[str, AttrMapType]     #: item dict value (str for 'cls' key, dict for 'kwargs' / 'attributes')
 DataItemType = dict[str, DataItemValueType]     #: :attr:`DynamicChildrenBehavior.child_data_maps` item type
 ChildrenDataType = list[DataItemType]           #: :attr:`DynamicChildrenBehavior.child_data_maps` type
 
@@ -36,7 +36,7 @@ def _child_data_dict(child_data: DataItemType, cls: str, key: str, defaults: dic
     return val
 
 
-class DynamicChildrenBehavior:
+class DynamicChildrenBehavior:                              # pragma: no cover # pylint: disable=too-few-public-methods
     """ mixin class for the dynamic creation/refresh of child widgets from a data map.
 
     at least one of the classes that is mixing in this class has to inherit from Widget (or EventDispatcher) to get the
@@ -84,7 +84,7 @@ class DynamicChildrenBehavior:
         self.bind(child_data_defaults=self.refresh_child_data_widgets, child_data_maps=self.refresh_child_data_widgets)
         self.refresh_child_data_widgets(self, **kwargs)
 
-    def refresh_child_data_widgets(self, *_args, **init_kwargs):
+    def refresh_child_data_widgets(self, *_args, **init_kwargs):    # pylint: disable=too-many-locals
         """ recreate dynamic children of the passed widget.
 
         :param _args:           not needed extra args (only passed if this function get called as event handler).
@@ -102,9 +102,11 @@ class DynamicChildrenBehavior:
             children_container = init_kwargs.get('container', getattr(self, 'container', self))
 
         if not hasattr(super(), 'container'):
+            # noinspection PyTypeChecker
             self.container = children_container
 
         for chi in self._map_children:
+            # noinspection PyUnresolvedReferences
             children_container.remove_widget(chi)
         self._map_children.clear()
 
@@ -112,6 +114,7 @@ class DynamicChildrenBehavior:
         assert not [_c for _c, cnt in Counter(_.get('cls', '') for _ in child_data_defaults).items() if cnt > 1], \
             "duplicate 'cls' entries in child_data_defaults are not allowed/supported"
         default_class = next((_.get('cls', '') for _ in child_data_defaults if _.get('cls', '')), 'FlowButton')
+        # noinspection PyUnhashable
         class_defaults = {defaults.get('cls', ''): {key: attr for key, attr in defaults.items() if key != 'cls'}
                           for defaults in child_data_defaults}
         for child_index, child_data in enumerate(self.child_data_maps):
@@ -122,12 +125,14 @@ class DynamicChildrenBehavior:
             else:
                 nam = cls.__name__
 
+            # noinspection PyTypeChecker
             init_child_kwargs = _child_data_dict(child_data, nam, 'kwargs', class_defaults)
             deep_replace(init_child_kwargs, self_replace)
             child = cls(**init_child_kwargs)
 
             child.child_index = child_index
 
+            # noinspection PyTypeChecker
             attributes = _child_data_dict(child_data, nam, 'attributes', class_defaults)
             if attributes:
                 deep_replace(attributes, self_replace)
@@ -136,10 +141,12 @@ class DynamicChildrenBehavior:
                     # setattr(child, attr_name, attr_value) does not support composed/deep keys/attributes
                     key_path_object(child, attr_name, new_value=attr_value)
 
+            # noinspection PyTypeChecker
             bind_props = _child_data_dict(child_data, nam, 'binds', class_defaults)
             if bind_props:
                 child.bind(**bind_props)
 
+            # noinspection PyUnresolvedReferences
             children_container.add_widget(child)
             self._map_children.append(child)
 
