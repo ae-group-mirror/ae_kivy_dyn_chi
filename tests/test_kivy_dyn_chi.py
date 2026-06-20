@@ -72,6 +72,7 @@ class TestContainerProperty:
     def test_init_box(self):
         con = DynBoxTest()
         s = con.get_super()
+        # noinspection PyStringConversionWithoutDunderMethod
         print(s)
         print("DynBox:  self has container", hasattr(con, 'container'))
         print("DynBox: super has container", hasattr(s, 'container'))
@@ -79,6 +80,7 @@ class TestContainerProperty:
     def test_init_drop(self):
         con = DynDropTest()
         s = con.get_super()
+        # noinspection PyStringConversionWithoutDunderMethod
         print(s)
         print("DynDrop:  self has container", hasattr(con, 'container'))
         print("DynDrop: super has container", hasattr(s, 'container'))
@@ -86,6 +88,7 @@ class TestContainerProperty:
     def test_init_pop(self):
         con = DynPopTest()
         s = con.get_super()
+        # noinspection PyStringConversionWithoutDunderMethod
         print(s)
         print("DynPop:  self has container", hasattr(con, 'container'))
         print("DynPop: super has container", hasattr(s, 'container'))
@@ -95,6 +98,7 @@ class TestContainerProperty:
 class TestRefresh:
     def test_mocked_refresh(self):
         con = DynBoxTest()
+        # noinspection PyTypeChecker
         con.child_data_maps = [dict(cls=Widget, attributes=dict(test_attr='tst_att_val')),
                                dict(cls='Widget')]
 
