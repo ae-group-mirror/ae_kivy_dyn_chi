@@ -1,12 +1,12 @@
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.104 -->
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.31 -->
-# kivy_dyn_chi 0.3.13
+# kivy_dyn_chi 0.3.14
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/develop?logo=python)](
     https://gitlab.com/ae-group/ae_kivy_dyn_chi)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/release0.3.13?logo=python)](
-    https://gitlab.com/ae-group/ae_kivy_dyn_chi/-/tree/release0.3.13)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_kivy_dyn_chi/release0.3.14?logo=python)](
+    https://gitlab.com/ae-group/ae_kivy_dyn_chi/-/tree/release0.3.14)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_kivy_dyn_chi)](
     https://pypi.org/project/ae-kivy-dyn-chi/#history)
 
