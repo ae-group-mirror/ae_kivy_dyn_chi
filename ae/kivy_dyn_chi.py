@@ -6,7 +6,8 @@ this ae portion is providing the mixin class :class:`DynamicChildrenBehavior` to
 and data-driven to your kivy popup widget (like DropDowns, Popups, Menus, Selectors).
 """
 from collections import Counter
-from typing import Any, Callable, Union
+from collections.abc import Callable
+from typing import Any
 
 from kivy.factory import Factory                                                            # type: ignore
 # pylint: disable=no-name-in-module
@@ -18,11 +19,11 @@ from ae.base import UNSET                                                       
 from ae.deep import deep_replace, deep_update, key_path_object                              # type: ignore
 
 
-__version__ = '0.3.13'
+__version__ = '0.3.14'
 
 
 AttrMapType = dict[str, Any]                    #: child attribute (value of the 'kwargs' and 'attributes' keys)
-DataItemValueType = Union[str, AttrMapType]     #: item dict value (str for 'cls' key, dict for 'kwargs' / 'attributes')
+DataItemValueType = str | AttrMapType           #: item dict value (str for 'cls' key, dict for 'kwargs' / 'attributes')
 DataItemType = dict[str, DataItemValueType]     #: :attr:`DynamicChildrenBehavior.child_data_maps` item type
 ChildrenDataType = list[DataItemType]           #: :attr:`DynamicChildrenBehavior.child_data_maps` type
 
